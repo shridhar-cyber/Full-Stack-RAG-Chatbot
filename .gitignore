@@ -1,0 +1,37 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache and testing
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Vector database and temporary uploads
+chroma_data/
+backend/app/temp/
+backend/temp/
+uploads/
+
+# Node.js
+node_modules/
+dist/
+
+# Logs and local databases
+*.log
+*.sqlite3
+*.db
+
+# IDEs and operating system files
+.vscode/
+.idea/
+.DS_Store
+*.suo
