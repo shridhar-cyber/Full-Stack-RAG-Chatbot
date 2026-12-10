@@ -50,7 +50,7 @@ The application combines **React, FastAPI, LangChain, ChromaDB and OpenRouter** 
 
 ## System Architecture
 
-![alt text](<Full-Stack RAG Chatbot Architecture.png>)
+![Full-Stack RAG Chatbot Architecture](docs/architecture.png)
 
 ## Project Structure
 
