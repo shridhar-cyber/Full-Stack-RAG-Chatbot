@@ -1,126 +1,275 @@
-﻿# Full-Stack RAG Application (FastAPI + React)
+﻿# Full-Stack RAG Chatbot | React, FastAPI, LangChain & ChromaDB
 
-A production-ready Retrieval-Augmented Generation (RAG) system. This project allows users to upload PDF documents, process and embed their contents securely using ChromaDB, and interact with the knowledge base via a streaming, AI-powered chat interface.
+A full-stack **Retrieval-Augmented Generation (RAG) application** that enables users to upload PDF documents and interact with their content through an AI-powered conversational interface.
 
-The application is built with a decoupled architecture: a blazing-fast **FastAPI backend** handling the AI orchestration and vector database, and a highly responsive **React (Vite) frontend** for the user interface.
+The application combines **React, FastAPI, LangChain, ChromaDB and OpenRouter** to provide document ingestion, text processing, semantic search, context-aware answer generation and streaming responses with source citations.
 
-## ðŸŒŸ Features
+## Features
 
-* **PDF Ingestion & Processing**: Upload PDFs to break them down into semantically meaningful chunks with intelligent overlap ensuring no context is lost.
-* **Vector Search with ChromaDB**: Uses local, persistent ChromaDB to store high-dimensional embeddings for blazing fast and relevant context retrieval.
-* **Streaming AI Responses**: Real-time token streaming using Server-Sent Events (SSE) so users aren't waiting for the entire LLM response to generate before reading.
-* **Precise Citations**: Automatically tracks document metadata, including file names and page numbers, appending them to generated answers for accuracy and fact-checking.
-* **Decoupled Architecture**: Clean separation of concerns between backend logic and UI, making it highly scalable and easy to maintain.
-* **Render-Ready**: Includes a complete `render.yaml` Blueprint for 1-click infrastructure-as-code deployment to Render.
+- **PDF Document Upload:** Upload PDF documents through an interactive web interface.
+- **Document Processing:** Extract text from PDFs and split content into smaller overlapping chunks using LangChain.
+- **Text Embeddings:** Generate vector embeddings through the OpenRouter API.
+- **Vector Storage:** Store document embeddings and metadata in ChromaDB.
+- **Semantic Search:** Retrieve relevant document content based on user queries.
+- **Retrieval-Augmented Generation:** Generate context-aware answers using retrieved document information.
+- **AI-Powered Chat:** Ask natural-language questions about uploaded documents.
+- **Streaming Responses:** Display generated answers progressively using NDJSON streaming.
+- **Source Citations:** Include document names and page references with generated answers.
+- **REST API:** FastAPI endpoints for document uploads and chat interactions.
+- **Full-Stack Architecture:** Separate React frontend and Python backend.
 
-## ðŸ› ï¸ Technology Stack
+## Technology Stack
 
-**Backend**
-* [FastAPI](https://fastapi.tiangolo.com/) - High-performance Python web framework
-* [LangChain](https://python.langchain.com/) - Orchestration framework for LLMs
-* [ChromaDB](https://www.trychroma.com/) - Persistent local vector database
-* [OpenRouter](https://openrouter.ai/) - LLM routing and completions (using `gpt-4o-mini` and `text-embedding-3-small`)
+### Frontend
+- React 19
+- JavaScript (ES6+)
+- Vite
+- HTML5
+- CSS3
+- Fetch API
 
-**Frontend**
-* [React 19](https://react.dev/) - Modern component-based UI
-* [Vite](https://vitejs.dev/) - Ultra-fast frontend build tool and dev server
+### Backend
+- Python
+- FastAPI
+- Uvicorn
+- REST APIs
 
----
+### AI and RAG Framework
+- LangChain
+- LangChain Community
+- LangChain Text Splitters
+- LangChain Chroma
+- Retrieval-Augmented Generation (RAG)
+- Text Embeddings
+- Semantic Search
 
-## ðŸ“‚ Project Structure
+### Database and AI Services
+- ChromaDB – Vector database
+- OpenRouter – LLM and embedding API access
+- PyPDF – PDF document processing
+
+## System Architecture
+
+```text
+                 USER
+                   |
+                   v
+             REACT FRONTEND
+                   |
+            PDF UPLOAD / QUERY
+                   |
+                   v
+             FASTAPI BACKEND
+                   |
+          +--------+--------+
+          |                 |
+          v                 v
+     PDF INGESTION      CHAT QUERY
+          |                 |
+          v                 v
+     PDF EXTRACTION    LANGCHAIN RAG
+          |                 |
+          v                 v
+     TEXT CHUNKING     QUERY EMBEDDING
+          |                 |
+          v                 v
+     DOCUMENT          CHROMADB SEARCH
+     EMBEDDINGS              |
+          |                 v
+          v             CONTEXT RETRIEVAL
+       CHROMADB              |
+                             v
+                       OPENROUTER LLM
+                             |
+                             v
+                      GENERATED ANSWER
+                        + CITATIONS
+                             |
+                             v
+                       REACT FRONTEND
+```
+
+## Project Structure
 
 ```text
 RAG-CHATBOT/
-â”œâ”€â”€ backend/                  # FastAPI Application
-â”‚   â”œâ”€â”€ app/                  # Application source code
-â”‚   â”‚   â”œâ”€â”€ core/             # Configuration & environment setup
-â”‚   â”‚   â”œâ”€â”€ db/               # ChromaDB vector store initialization
-â”‚   â”‚   â”œâ”€â”€ services/         # Core logic: ingestion and RAG streaming
-â”‚   â”‚   â””â”€â”€ main.py           # API server entrypoint
-â”‚   â”œâ”€â”€ chroma_data/          # Persistent local database directory
-â”‚   â”œâ”€â”€ .env                  # Backend credentials (git-ignored)
-â”‚   â””â”€â”€ requirements.txt      # Python dependencies
-â”‚
-â”œâ”€â”€ frontend/                 # React Application (Vite)
-â”‚   â”œâ”€â”€ src/                  # Components, Hooks, API integration
-â”‚   â”œâ”€â”€ package.json          # Node.js dependencies
-â”‚   â””â”€â”€ vite.config.js        # Vite configuration
-â”‚
-â””â”€â”€ render.yaml               # Infrastructure-as-code deployment config
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── routes_chat.py
+│   │   │   └── routes_upload.py
+│   │   │
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   └── logger.py
+│   │   │
+│   │   ├── db/
+│   │   │   └── vector_store.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── embeddings.py
+│   │   │   ├── ingestion.py
+│   │   │   └── retrieval_qa.py
+│   │   │
+│   │   └── main.py
+│   │
+│   ├── tests/
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── README.md
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── ChatWindow.jsx
+│   │   │   └── UploadModal.jsx
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── render.yaml
+├── .gitignore
+└── README.md
 ```
 
----
+## Installation and Setup
 
-## ðŸš€ Local Development Setup
+### Prerequisites
 
-### 1. Backend Setup
+- Python 3.9 or higher
+- Node.js and npm
+- Git
+- OpenRouter API key
 
-Open a terminal and navigate to the backend directory:
+### 1. Clone the Repository
+
 ```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd RAG-CHATBOT
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
+
+```powershell
 cd backend
 ```
 
-Create and activate a virtual environment:
-```bash
+Create a virtual environment:
+
+```powershell
 python -m venv venv
-# On Windows:
-.\venv\Scripts\activate
-# On Mac/Linux:
-source venv/bin/activate
+```
+
+Activate it:
+
+```powershell
+.\venv\Scripts\Activate.ps1
 ```
 
 Install dependencies:
-```bash
-pip install -r requirements.txt
+
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-Create a `.env` file inside the `backend/` folder and add your credentials:
+### 3. Configure Environment Variables
+
+Create a `.env` file inside the `backend/` directory:
+
 ```env
-OPENAI_API_KEY="sk-or-v1-..."  # Your OpenRouter or OpenAI API Key
+OPENAI_API_KEY=your_openrouter_api_key
 CHUNK_SIZE=512
 CHUNK_OVERLAP=64
 ```
 
-Start the FastAPI Development Server:
-```bash
-uvicorn app.main:app --reload --port 8000
+The API key is used for authentication with OpenRouter.
+
+**Security:** Never commit `.env` files or API credentials to GitHub.
+
+### 4. Start the Backend
+
+From the main project directory, run:
+
+```powershell
+python -m uvicorn app.main:app --app-dir backend --reload
 ```
-*The API will be available at [http://localhost:8000](http://localhost:8000)*
-*Interactive API docs available at [http://localhost:8000/docs](http://localhost:8000/docs)*
 
-### 2. Frontend Setup
+Backend URL:
 
-Open a new terminal session and navigate to the frontend directory:
-```bash
+`http://127.0.0.1:8000`
+
+Interactive API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 5. Frontend Setup
+
+Open a new terminal and navigate to the frontend directory:
+
+```powershell
 cd frontend
 ```
 
-Install Node dependencies:
-```bash
+Install dependencies:
+
+```powershell
 npm install
 ```
 
-Start the Vite Development Server:
-```bash
+Start the development server:
+
+```powershell
 npm run dev
 ```
-*The UI will be available at [http://localhost:5173](http://localhost:5173)*
 
----
+Frontend URL:
 
-## â˜ï¸ Deployment (Render)
+`http://localhost:5173`
 
-This project features a fully configured `render.yaml` Blueprint which allows you to deploy the frontend and backend simultaneously as Infrastructure-as-code.
+## API Endpoints
 
-1. Push your code to a GitHub/GitLab repository.
-2. Log into the [Render Dashboard](https://dashboard.render.com/).
-3. Click **New +** and select **Blueprint**.
-4. Connect your repository. Render will automatically detect the `render.yaml` file.
-5. Provide an `OPENAI_API_KEY` when prompted in the environment variables step.
-6. Click **Apply**.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend health check |
+| POST | `/api/upload` | Upload and process PDF documents |
+| POST | `/api/chat` | Submit questions and receive streamed answers |
 
-Render will intelligently deploy a **web service** for your FastAPI backend, and a **Static Site** for your React frontend, securely linking the frontend to the backend's live API URL using `VITE_API_URL` zero-config binding automatically.
+## Configuration
 
-## ðŸ“ License
+| Variable | Description | Default |
+|---|---|---|
+| `OPENAI_API_KEY` | OpenRouter API key | — |
+| `CHUNK_SIZE` | Text chunk size | 512 |
+| `CHUNK_OVERLAP` | Overlap between chunks | 64 |
 
-This project is open-source and available under the [MIT License](LICENSE).
+## How It Works
+
+1. A user uploads a PDF through the React frontend.
+2. The FastAPI backend receives the document.
+3. LangChain loads and extracts the PDF content.
+4. The extracted text is divided into overlapping chunks.
+5. Embeddings are generated through the configured OpenRouter API.
+6. The embeddings and document metadata are stored in ChromaDB.
+7. The user submits a natural-language question.
+8. The RAG pipeline retrieves relevant document chunks using semantic search.
+9. Retrieved context is passed to the LLM through OpenRouter.
+10. The generated answer and source citations are streamed back to the React interface.
+
+## Future Enhancements
+
+- Support for additional document formats.
+- Improved conversational memory.
+- Advanced document management and filtering.
+- Enhanced citation visualization.
+- Retrieval reranking for improved search relevance.
+- User authentication and personalized document collections.
+

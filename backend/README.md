@@ -1,23 +1,257 @@
-# Production RAG Pipeline
+# Full-Stack RAG Chatbot | React, FastAPI, LangChain & ChromaDB
 
-This codebase demonstrates a Senior-level, enterprise-grade architecture for a Retrieval Augmented Generation system.
+A full-stack **Retrieval-Augmented Generation (RAG) application** that enables users to upload PDF documents and interact with their content through an AI-powered conversational interface.
 
-## Architectural Highlights to Mention in Interviews
+The application combines **React, FastAPI, LangChain, ChromaDB and OpenRouter** to provide document ingestion, text processing, semantic search, context-aware answer generation and real-time streaming responses with source citations.
 
-### 1. Server-Sent Events (SSE) Streaming
-- **The Problem:** LLMs take 5-15 seconds to generate full answers. Synchronous APIs cause HTTP timeouts and poor UX. Beginners typically wait for the entire string before returning a JSON object.
-- **The Solution:** Implemented manual custom SSE parsing of the LLM provider's chunk stream inside a Python Generator (`retrieval_qa.py`), passing chunks dynamically through a FastAPI `StreamingResponse`. The Time-To-First-Token (TTFT) drops to milliseconds.
-- **Citations-First Design:** The generator strictly yields the Document Citations as the absolute first chunk, allowing the frontend UI to instantly display source cards before the user even reads the text answer.
+## Features
 
-### 2. Advanced Retrieval Strategy (MMR)
-- **The Problem:** Standard top-k cosine similarity often retrieves redundant chunks (e.g., 5 identical paragraphs representing the same concept), drastically limiting the LLM's world context.
-- **The Solution:** Utilized Maximal Marginal Relevance (MMR) with a tuned `lambda_mult=0.7`. This finds 20 chunks but algorithmically returns the 5 most diverse yet relevant fragments.
+- **PDF Document Upload:** Upload PDF documents through an interactive React interface.
+- **Document Processing:** Extract text from PDFs and divide it into smaller, overlapping chunks using LangChain.
+- **Text Embeddings:** Generate vector embeddings for document chunks through the OpenRouter API.
+- **Vector Database:** Store document embeddings and metadata in ChromaDB.
+- **Semantic Search:** Retrieve relevant document content based on the meaning of user queries.
+- **Retrieval-Augmented Generation:** Use retrieved document context to generate relevant, context-aware answers.
+- **AI-Powered Chat:** Ask natural-language questions about uploaded documents.
+- **Streaming Responses:** Display AI-generated answers progressively using NDJSON streaming.
+- **Source Citations:** Provide document names and page references alongside generated answers.
+- **REST API:** FastAPI endpoints for document uploads and conversational queries.
+- **Modular Architecture:** Separate frontend, backend, database and AI processing components.
 
-### 3. Strict Context Isolation (Anti-Hallucination)
-- **The Problem:** Prompt injection and LLM hallucination.
-- **The Solution:** The system prompt securely isolates text fragments into strict `<context>` XML tags and specifically injects `[Source X, Page Y]` directly onto the payloads. The LLM is strongly instructed to reject requests operating outside that XML container, yielding absolute deterministic safety.
+## Technology Stack
 
-### 4. DevOps, Observability, and Clean Code
-- **Containerization:** Wrote a non-root, multi-stage builder Dockerfile which caches compiled wheels for faster, highly deterministic deployments.
-- **Centralized Logging:** Replaced scattered `print()` statements with a centralized `logger.py` module ready for Datadog or AWS Cloudwatch scraping.
-- **Exception Handlers:** Added global FastAPI exception overrides in `main.py` that prevent massive stack traces from leaking to the frontend during 500 errors.
+### Backend
+- **Python** – Core programming language
+- **FastAPI** – REST API development
+- **LangChain** – RAG orchestration and document processing
+- **LangChain Community** – PDF document loading
+- **LangChain Text Splitters** – Text chunking and preprocessing
+- **LangChain Chroma** – Vector database integration
+- **ChromaDB** – Vector storage and similarity search
+- **OpenRouter API** – LLM inference and embedding API access
+- **PyPDF** – PDF text extraction
+
+### Frontend
+- **React 19** – Component-based user interface
+- **JavaScript (ES6+)** – Frontend functionality
+- **Vite** – Frontend development server and build tool
+- **HTML5 & CSS3** – UI structure and styling
+
+### AI & RAG Concepts
+- Retrieval-Augmented Generation (RAG)
+- Text Embeddings
+- Semantic Search
+- Vector Similarity Search
+- Large Language Models (LLMs)
+- Context-Aware Question Answering
+- Document Retrieval and Citation
+
+## System Architecture
+
+```text
+                  USER
+                    |
+                    v
+             REACT FRONTEND
+                    |
+             PDF Upload / Query
+                    |
+                    v
+              FASTAPI BACKEND
+                    |
+          +---------+----------+
+          |                    |
+          v                    v
+    PDF INGESTION          CHAT QUERY
+          |                    |
+          v                    v
+    PDF EXTRACTION       LANGCHAIN RAG
+          |                    |
+          v                    v
+    TEXT CHUNKING        QUERY EMBEDDING
+          |                    |
+          v                    v
+    DOCUMENT                 CHROMADB
+    EMBEDDINGS             SIMILARITY SEARCH
+          |                    |
+          v                    v
+       CHROMADB           CONTEXT RETRIEVAL
+                               |
+                               v
+                        OPENROUTER LLM
+                               |
+                               v
+                        GENERATED ANSWER
+                          + CITATIONS
+                               |
+                               v
+                         REACT FRONTEND
+```
+
+## Project Structure
+
+```text
+RAG-CHATBOT/
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── routes_chat.py
+│   │   │   └── routes_upload.py
+│   │   │
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   └── logger.py
+│   │   │
+│   │   ├── db/
+│   │   │   └── vector_store.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── embeddings.py
+│   │   │   ├── ingestion.py
+│   │   │   └── retrieval_qa.py
+│   │   │
+│   │   └── main.py
+│   │
+│   ├── tests/
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── README.md
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── ChatWindow.jsx
+│   │   │   └── UploadModal.jsx
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
+│   ├── package.json
+│   └── vite.config.js
+│
+├── render.yaml
+├── .gitignore
+└── README.md
+```
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.9 or higher
+- Node.js and npm
+- Git
+- OpenRouter API key
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd RAG-CHATBOT
+```
+
+### 2. Backend Setup
+
+Navigate to the project root and create a Python virtual environment:
+
+**Windows PowerShell:**
+
+```powershell
+cd backend
+
+python -m venv venv
+
+.\venv\Scripts\Activate.ps1
+```
+
+Install the required dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### 3. Configure Environment Variables
+
+Create a `.env` file inside the `backend/` directory.
+
+Add the following configuration:
+
+```env
+OPENAI_API_KEY=your_openrouter_api_key
+CHUNK_SIZE=512
+CHUNK_OVERLAP=64
+```
+
+The API key is used to authenticate requests to OpenRouter.
+
+**Important:** Never upload your `.env` file or API credentials to GitHub.
+
+### 4. Start the Backend Server
+
+From the project root, run:
+
+```powershell
+python -m uvicorn app.main:app --app-dir backend --reload
+```
+
+Backend URL:
+
+http://127.0.0.1:8000
+
+Interactive API documentation:
+
+http://127.0.0.1:8000/docs
+
+### 5. Frontend Setup
+
+Open a new terminal and navigate to the frontend directory:
+
+```powershell
+cd frontend
+```
+
+Install frontend dependencies:
+
+```powershell
+npm install
+```
+
+Start the React development server:
+
+```powershell
+npm run dev
+```
+
+Frontend URL:
+
+http://localhost:5173
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend health check |
+| POST | `/api/upload` | Upload and process PDF documents |
+| POST | `/api/chat` | Ask questions about uploaded documents |
+
+## Configuration
+
+| Environment Variable | Description | Default |
+|---|---|---|
+| `OPENAI_API_KEY` | OpenRouter API key | — |
+| `CHUNK_SIZE` | Number of characters per text chunk | 512 |
+| `CHUNK_OVERLAP` | Overlapping characters between chunks | 64 |
+
+## Future Enhancements
+
+- Support for additional document formats.
+- Improved conversational memory.
+- Enhanced document management and filtering.
+- Advanced citation visualization.
+- Retrieval reranking for improved search relevance.
+- User authentication and personalized document collections.
+
