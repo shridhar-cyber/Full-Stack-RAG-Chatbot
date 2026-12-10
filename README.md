@@ -50,44 +50,7 @@ The application combines **React, FastAPI, LangChain, ChromaDB and OpenRouter** 
 
 ## System Architecture
 
-```text
-                 USER
-                   |
-                   v
-             REACT FRONTEND
-                   |
-            PDF UPLOAD / QUERY
-                   |
-                   v
-             FASTAPI BACKEND
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-     PDF INGESTION      CHAT QUERY
-          |                 |
-          v                 v
-     PDF EXTRACTION    LANGCHAIN RAG
-          |                 |
-          v                 v
-     TEXT CHUNKING     QUERY EMBEDDING
-          |                 |
-          v                 v
-     DOCUMENT          CHROMADB SEARCH
-     EMBEDDINGS              |
-          |                 v
-          v             CONTEXT RETRIEVAL
-       CHROMADB              |
-                             v
-                       OPENROUTER LLM
-                             |
-                             v
-                      GENERATED ANSWER
-                        + CITATIONS
-                             |
-                             v
-                       REACT FRONTEND
-```
+![alt text](<Full-Stack RAG Chatbot Architecture.png>)
 
 ## Project Structure
 
